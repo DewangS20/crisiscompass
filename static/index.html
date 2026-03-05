@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CrisisCompass — Mental Health First Aid Navigator</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -19,6 +20,7 @@
       --high: #ef4444;
       --critical: #dc2626;
       --accent: #3b82f6;
+      --accent2: #8b5cf6;
       --accent-glow: rgba(59,130,246,0.15);
     }
 
@@ -31,49 +33,87 @@
       flex-direction: column;
     }
 
-    header {
+    /* ── NAV ── */
+    nav {
       border-bottom: 1px solid var(--border);
-      padding: 20px 32px;
+      padding: 0 32px;
+      background: var(--surface);
       display: flex;
       align-items: center;
-      gap: 12px;
-      background: var(--surface);
+      height: 58px;
+      gap: 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
 
-    .logo {
-      width: 36px;
-      height: 36px;
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      margin-right: 32px;
+      cursor: pointer;
+    }
+
+    .nav-logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
       border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      flex-shrink: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: white;
     }
 
-    header h1 {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-    }
+    .nav-logo-text { font-size: 17px; font-weight: 700; }
 
-    header span {
+    .nav-links { display: flex; gap: 4px; }
+
+    .nav-link {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 14px;
       color: var(--muted);
-      font-size: 13px;
-      margin-left: auto;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: none;
+      background: none;
     }
 
+    .nav-link:hover { color: var(--text); background: var(--surface2); }
+    .nav-link.active { color: var(--text); background: var(--surface2); }
+
+    .nav-emergency {
+      margin-left: auto;
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fca5a5;
+    }
+
+    /* ── DISCLAIMER ── */
     .disclaimer-bar {
-      background: rgba(239,68,68,0.08);
-      border-bottom: 1px solid rgba(239,68,68,0.2);
-      padding: 10px 32px;
+      background: rgba(239,68,68,0.07);
+      border-bottom: 1px solid rgba(239,68,68,0.15);
+      padding: 8px 32px;
       font-size: 12px;
       color: #fca5a5;
       text-align: center;
     }
 
     .disclaimer-bar strong { color: #ef4444; }
+
+    /* ── VIEWS ── */
+    .view { display: none; flex: 1; }
+    .view.active { display: flex; flex-direction: column; }
 
     main {
       flex: 1;
@@ -83,17 +123,18 @@
       padding: 40px 24px;
     }
 
+    /* ── HOME VIEW ── */
     .hero {
       text-align: center;
       margin-bottom: 40px;
     }
 
     .hero h2 {
-      font-size: 32px;
+      font-size: 36px;
       font-weight: 800;
-      letter-spacing: -1px;
-      margin-bottom: 12px;
-      background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+      letter-spacing: -1.5px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #e2e8f0 30%, #94a3b8);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -101,12 +142,32 @@
 
     .hero p {
       color: var(--muted);
-      font-size: 15px;
-      max-width: 500px;
+      font-size: 16px;
+      max-width: 520px;
       margin: 0 auto;
-      line-height: 1.6;
+      line-height: 1.7;
     }
 
+    .framework-pills {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pill span { color: var(--accent); font-weight: 600; }
+
+    /* ── INPUT CARD ── */
     .input-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -117,11 +178,11 @@
 
     .input-card label {
       display: block;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 1px;
       margin-bottom: 12px;
     }
 
@@ -135,9 +196,9 @@
       line-height: 1.6;
       padding: 16px;
       resize: vertical;
-      min-height: 120px;
+      min-height: 130px;
       font-family: inherit;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
       outline: none;
     }
 
@@ -148,34 +209,41 @@
 
     textarea::placeholder { color: var(--muted); }
 
+    .char-count {
+      text-align: right;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
     .examples {
-      margin-top: 12px;
+      margin-top: 14px;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
     }
+
+    .examples-label { font-size: 12px; color: var(--muted); }
 
     .example-chip {
       background: var(--surface2);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 6px 14px;
+      padding: 5px 12px;
       font-size: 12px;
       color: var(--muted);
       cursor: pointer;
       transition: all 0.15s;
     }
 
-    .example-chip:hover {
-      border-color: var(--accent);
-      color: var(--text);
-    }
+    .example-chip:hover { border-color: var(--accent); color: var(--text); }
 
-    .btn {
+    .btn-primary {
       width: 100%;
       margin-top: 20px;
       padding: 14px;
-      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
       border: none;
       border-radius: 10px;
       color: white;
@@ -186,82 +254,118 @@
       letter-spacing: 0.3px;
     }
 
-    .btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
-    .btn:active:not(:disabled) { transform: translateY(0); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+    .btn-primary:active:not(:disabled) { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
+    /* ── LOADING ── */
     .loading {
       display: none;
       text-align: center;
-      padding: 40px;
+      padding: 60px 20px;
       color: var(--muted);
     }
 
     .loading.active { display: block; }
 
     .spinner {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border: 3px solid var(--border);
       border-top-color: var(--accent);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
-      margin: 0 auto 16px;
+      margin: 0 auto 20px;
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* ── ERROR ── */
+    .error-msg {
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 10px;
+      padding: 14px 18px;
+      color: #fca5a5;
+      font-size: 14px;
+      display: none;
+      margin-top: 14px;
+    }
+
+    .error-msg.active { display: block; }
+
+    /* ── RESULT ── */
     .result { display: none; }
     .result.active { display: block; }
 
-    /* Severity banner */
     .severity-banner {
-      border-radius: 12px;
-      padding: 20px 24px;
+      border-radius: 14px;
+      padding: 22px 26px;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       border: 1px solid;
     }
 
-    .severity-banner.low    { background: rgba(34,197,94,0.08);  border-color: rgba(34,197,94,0.3);   }
-    .severity-banner.medium { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.3);  }
-    .severity-banner.high   { background: rgba(239,68,68,0.08);  border-color: rgba(239,68,68,0.3);   }
-    .severity-banner.critical { background: rgba(220,38,38,0.12); border-color: rgba(220,38,38,0.5); animation: pulse-border 1.5s ease-in-out infinite; }
+    .severity-banner.low    { background: rgba(34,197,94,0.07);  border-color: rgba(34,197,94,0.25); }
+    .severity-banner.medium { background: rgba(245,158,11,0.07); border-color: rgba(245,158,11,0.25); }
+    .severity-banner.high   { background: rgba(239,68,68,0.07);  border-color: rgba(239,68,68,0.25); }
+    .severity-banner.critical { background: rgba(220,38,38,0.1); border-color: rgba(220,38,38,0.5); animation: pulse-border 2s ease-in-out infinite; }
 
     @keyframes pulse-border {
-      0%, 100% { border-color: rgba(220,38,38,0.5); }
-      50% { border-color: rgba(220,38,38,0.9); }
+      0%, 100% { border-color: rgba(220,38,38,0.4); }
+      50%       { border-color: rgba(220,38,38,0.85); }
     }
 
-    .severity-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
+    .severity-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
       flex-shrink: 0;
     }
 
-    .severity-dot.low     { background: var(--low); }
-    .severity-dot.medium  { background: var(--medium); }
-    .severity-dot.high    { background: var(--high); }
-    .severity-dot.critical { background: var(--critical); box-shadow: 0 0 8px var(--critical); }
+    .severity-icon.low     { background: rgba(34,197,94,0.15); }
+    .severity-icon.medium  { background: rgba(245,158,11,0.15); }
+    .severity-icon.high    { background: rgba(239,68,68,0.15); }
+    .severity-icon.critical{ background: rgba(220,38,38,0.2); }
+
+    .severity-info { flex: 1; }
 
     .severity-info h3 {
       font-size: 18px;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
-    .severity-info p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .severity-info p { color: var(--muted); font-size: 14px; line-height: 1.6; }
 
-    /* Cards */
+    .share-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .share-btn:hover { border-color: var(--accent); color: var(--text); }
+    .share-btn.copied { border-color: var(--low); color: var(--low); }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 24px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .card-title {
@@ -270,7 +374,7 @@
       text-transform: uppercase;
       letter-spacing: 1px;
       color: var(--muted);
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -280,25 +384,20 @@
       content: '';
       width: 3px;
       height: 14px;
-      background: var(--accent);
+      background: linear-gradient(var(--accent), var(--accent2));
       border-radius: 2px;
     }
 
-    /* Steps */
-    .steps { display: flex; flex-direction: column; gap: 12px; }
+    .steps { display: flex; flex-direction: column; gap: 14px; }
 
-    .step {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-    }
+    .step { display: flex; gap: 14px; align-items: flex-start; }
 
     .step-num {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       background: var(--accent-glow);
-      border: 1px solid rgba(59,130,246,0.4);
+      border: 1px solid rgba(59,130,246,0.35);
       color: var(--accent);
       font-size: 12px;
       font-weight: 700;
@@ -306,24 +405,13 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
-    .step-content strong {
-      display: block;
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 3px;
-    }
+    .step-content strong { display: block; font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+    .step-content span { font-size: 13px; color: var(--muted); line-height: 1.55; }
 
-    .step-content span {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    /* Do not list */
-    .donot-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .donot-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 
     .donot-list li {
       display: flex;
@@ -338,15 +426,14 @@
       content: '✕';
       color: var(--high);
       font-weight: 700;
-      font-size: 12px;
+      font-size: 11px;
       flex-shrink: 0;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
-    /* Resources */
     .resources-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
       gap: 12px;
     }
 
@@ -357,36 +444,31 @@
       padding: 16px;
     }
 
-    .resource-card .resource-name {
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
+    .resource-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .resource-contact { font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .resource-avail { font-size: 11px; color: var(--muted); }
 
-    .resource-card .resource-contact {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
+    .tags { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    .resource-card .resource-avail {
-      font-size: 11px;
+    .tag {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
       color: var(--muted);
     }
 
-    /* Follow up */
-    .followup-text {
-      font-size: 14px;
-      color: var(--muted);
-      line-height: 1.7;
+    .followup-text { font-size: 14px; color: var(--muted); line-height: 1.75; }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
     }
 
-    /* Reset */
-    .reset-btn {
-      display: block;
-      width: 100%;
-      margin-top: 24px;
+    .btn-secondary {
+      flex: 1;
       padding: 12px;
       background: transparent;
       border: 1px solid var(--border);
@@ -397,11 +479,186 @@
       transition: all 0.15s;
     }
 
-    .reset-btn:hover { border-color: var(--accent); color: var(--text); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--text); }
 
+    /* ── HISTORY VIEW ── */
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .history-header h2 { font-size: 24px; font-weight: 700; }
+    .history-header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 4px;
+    }
+
+    .stat-num.low     { color: var(--low); }
+    .stat-num.medium  { color: var(--medium); }
+    .stat-num.high    { color: var(--high); }
+    .stat-num.critical{ color: var(--critical); }
+    .stat-num.total   { color: var(--accent); }
+
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .chart-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .chart-wrap { position: relative; height: 180px; }
+
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .history-item:hover { border-color: var(--accent); }
+
+    .sev-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .sev-dot.low     { background: var(--low); }
+    .sev-dot.medium  { background: var(--medium); }
+    .sev-dot.high    { background: var(--high); }
+    .sev-dot.critical{ background: var(--critical); box-shadow: 0 0 6px var(--critical); }
+
+    .history-item-body { flex: 1; min-width: 0; }
+    .history-item-situation {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-item-meta { font-size: 12px; color: var(--muted); }
+
+    .sev-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      flex-shrink: 0;
+    }
+
+    .sev-badge.low     { background: rgba(34,197,94,0.1);  color: var(--low); }
+    .sev-badge.medium  { background: rgba(245,158,11,0.1); color: var(--medium); }
+    .sev-badge.high    { background: rgba(239,68,68,0.1);  color: var(--high); }
+    .sev-badge.critical{ background: rgba(220,38,38,0.15); color: var(--critical); }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .page-btn {
+      padding: 8px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .page-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .page-btn.active { border-color: var(--accent); color: var(--accent); }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state h3 { font-size: 20px; margin-bottom: 10px; color: var(--text); }
+    .empty-state p { font-size: 14px; margin-bottom: 20px; }
+
+    /* ── SHARED VIEW ── */
+    .shared-header {
+      text-align: center;
+      padding: 32px 0 24px;
+    }
+
+    .shared-header h2 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .shared-header p { font-size: 14px; color: var(--muted); }
+
+    .shared-situation {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .shared-situation strong { color: var(--text); display: block; margin-bottom: 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+    /* ── FOOTER ── */
     footer {
       border-top: 1px solid var(--border);
-      padding: 20px 32px;
+      padding: 18px 32px;
       text-align: center;
       font-size: 12px;
       color: var(--muted);
@@ -409,81 +666,152 @@
 
     footer a { color: var(--accent); text-decoration: none; }
 
-    .error-msg {
-      background: rgba(239,68,68,0.08);
-      border: 1px solid rgba(239,68,68,0.3);
-      border-radius: 10px;
-      padding: 16px 20px;
-      color: #fca5a5;
-      font-size: 14px;
-      display: none;
-      margin-top: 16px;
+    @media (max-width: 600px) {
+      nav { padding: 0 16px; }
+      main { padding: 24px 16px; }
+      .charts-row { grid-template-columns: 1fr; }
+      .hero h2 { font-size: 26px; }
     }
-
-    .error-msg.active { display: block; }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">+</div>
-  <h1>CrisisCompass</h1>
-  <span>Mental Health First Aid Navigator</span>
-</header>
+<nav>
+  <div class="nav-logo" onclick="showView('home')">
+    <div class="nav-logo-icon">+</div>
+    <span class="nav-logo-text">CrisisCompass</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" id="nav-home" onclick="showView('home')">Assess</button>
+    <button class="nav-link" id="nav-history" onclick="showView('history')">History</button>
+  </div>
+  <div class="nav-emergency">Emergency: 911 &nbsp;|&nbsp; Crisis: 988</div>
+</nav>
 
 <div class="disclaimer-bar">
-  <strong>Important:</strong> This tool is for bystanders and supporters — not a substitute for professional crisis intervention. If life is in immediate danger, call <strong>911</strong>.
+  <strong>Not a substitute for professional care.</strong> For immediate danger, call <strong>911</strong>. Crisis line: call or text <strong>988</strong>.
 </div>
 
-<main>
-  <div class="hero">
-    <h2>What's happening right now?</h2>
-    <p>Describe the situation in plain language. CrisisCompass will give you structured, evidence-based first aid steps immediately.</p>
-  </div>
-
-  <div class="input-card">
-    <label>Describe the situation</label>
-    <textarea id="situation" placeholder="e.g. My roommate has been locked in their room for 2 days, not eating, and just texted me saying they don't see the point in living anymore..."></textarea>
-
-    <div class="examples">
-      <span style="font-size:12px; color: var(--muted); align-self:center;">Try:</span>
-      <div class="example-chip" onclick="fillExample(this)">Suicidal ideation expressed over text</div>
-      <div class="example-chip" onclick="fillExample(this)">Friend having a severe panic attack in public</div>
-      <div class="example-chip" onclick="fillExample(this)">Colleague showing signs of psychosis at work</div>
-      <div class="example-chip" onclick="fillExample(this)">Teen refusing to go to school, severe withdrawal</div>
+<!-- ══════════════ HOME VIEW ══════════════ -->
+<div class="view active" id="view-home">
+  <main>
+    <div class="hero">
+      <h2>What's happening right now?</h2>
+      <p>Describe the situation in plain language. CrisisCompass will give you structured, evidence-based first aid steps immediately.</p>
+      <div class="framework-pills">
+        <div class="pill"><span>A</span> Approach</div>
+        <div class="pill"><span>L</span> Listen</div>
+        <div class="pill"><span>G</span> Give reassurance</div>
+        <div class="pill"><span>E</span> Encourage help</div>
+        <div class="pill"><span>E</span> Encourage self-help</div>
+      </div>
     </div>
 
-    <div class="error-msg" id="errorMsg"></div>
+    <div class="input-card">
+      <label>Describe the situation</label>
+      <textarea id="situation" placeholder="e.g. My roommate has been locked in their room for 2 days, not eating, and just texted me saying they don't see the point in living anymore..." oninput="updateCharCount()"></textarea>
+      <div class="char-count"><span id="charCount">0</span> / 2000</div>
 
-    <button class="btn" id="submitBtn" onclick="assess()">Get First Aid Guidance</button>
-  </div>
+      <div class="examples">
+        <span class="examples-label">Try:</span>
+        <div class="example-chip" onclick="fillExample(0)">Suicidal ideation over text</div>
+        <div class="example-chip" onclick="fillExample(1)">Severe panic attack in public</div>
+        <div class="example-chip" onclick="fillExample(2)">Signs of psychosis at work</div>
+        <div class="example-chip" onclick="fillExample(3)">Teen severe withdrawal</div>
+      </div>
 
-  <div class="loading" id="loading">
-    <div class="spinner"></div>
-    <p>Analyzing situation and generating guidance...</p>
-  </div>
+      <div class="error-msg" id="errorMsg"></div>
+      <button class="btn-primary" id="submitBtn" onclick="assess()">Get First Aid Guidance &nbsp;↵</button>
+    </div>
 
-  <div class="result" id="result"></div>
-</main>
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Analyzing situation and generating evidence-based guidance...</p>
+    </div>
+
+    <div class="result" id="result"></div>
+  </main>
+</div>
+
+<!-- ══════════════ HISTORY VIEW ══════════════ -->
+<div class="view" id="view-history">
+  <main>
+    <div class="history-header">
+      <div>
+        <h2>Assessment History</h2>
+        <p>All past crisis assessments — stored locally</p>
+      </div>
+    </div>
+
+    <div id="historyContent">
+      <div class="loading active"><div class="spinner"></div><p>Loading history...</p></div>
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════ SHARED VIEW ══════════════ -->
+<div class="view" id="view-shared">
+  <main>
+    <div class="shared-header">
+      <h2>Shared Assessment</h2>
+      <p>Someone shared this CrisisCompass assessment with you</p>
+    </div>
+    <div id="sharedContent">
+      <div class="loading active"><div class="spinner"></div><p>Loading assessment...</p></div>
+    </div>
+  </main>
+</div>
 
 <footer>
-  Built for mental health awareness. Based on <a href="https://www.mentalhealthfirstaid.org/" target="_blank">Mental Health First Aid (ALGEE)</a> framework.
-  In an emergency, call <strong>911</strong>. National crisis line: <strong>988</strong>.
+  Built on the <a href="https://www.mentalhealthfirstaid.org/" target="_blank">Mental Health First Aid ALGEE framework</a>.
+  Not a medical device. Emergency: <strong>911</strong> &nbsp;|&nbsp; Crisis: <strong>988</strong> &nbsp;|&nbsp; Text: <strong>HOME to 741741</strong>
 </footer>
 
 <script>
-  const examples = {
-    "Suicidal ideation expressed over text": "My friend just texted me saying they've been stockpiling pills and are thinking about ending their life tonight. They said goodbye to me. They live alone and I don't know their exact address.",
-    "Friend having a severe panic attack in public": "My friend collapsed in a shopping mall and is hyperventilating, shaking uncontrollably, saying they're dying. They have a history of anxiety but I've never seen it this bad. They're not responding to me talking to them.",
-    "Colleague showing signs of psychosis at work": "My coworker has been acting very strange today — talking about being watched by cameras, sending emails that don't make sense, and just told me that shadowy figures told him to hurt himself. Our manager doesn't know what to do.",
-    "Teen refusing to go to school, severe withdrawal": "My 16-year-old daughter has refused to leave her room for 3 weeks, stopped eating properly, and I found self-harm marks on her arms. She won't talk to me and her school says she's failing everything. I don't know how serious this is."
-  };
+  // ── EXAMPLES ──
+  const EXAMPLES = [
+    "My friend just texted me saying they've been stockpiling pills and are thinking about ending their life tonight. They said goodbye to me. They live alone and I don't know their exact address.",
+    "My friend collapsed in a shopping mall and is hyperventilating, shaking uncontrollably, saying they're dying. They have a history of anxiety but I've never seen it this bad.",
+    "My coworker has been acting very strange — talking about being watched by cameras, sending emails that don't make sense, and just told me that shadowy figures told him to hurt himself.",
+    "My 16-year-old daughter has refused to leave her room for 3 weeks, stopped eating, and I found self-harm marks on her arms. She won't talk to me and her school says she's failing everything."
+  ];
 
-  function fillExample(el) {
-    const text = el.textContent.trim();
-    document.getElementById('situation').value = examples[text] || text;
+  const SEV_ICONS = { low: '🟢', medium: '🟡', high: '🔴', critical: '🚨' };
+  const SEV_LABELS = { low: 'LOW SEVERITY', medium: 'MODERATE SEVERITY', high: 'HIGH SEVERITY', critical: 'CRITICAL — ACT IMMEDIATELY' };
+
+  // ── ROUTING ──
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    const navBtn = document.getElementById('nav-' + name);
+    if (navBtn) navBtn.classList.add('active');
+
+    if (name === 'history') loadHistory();
   }
 
+  // Handle /share/<token> route on load
+  function handleRoute() {
+    const path = window.location.pathname;
+    const match = path.match(/^\/share\/([A-Za-z0-9_-]+)$/);
+    if (match) {
+      showView('shared');
+      loadShared(match[1]);
+    }
+  }
+
+  // ── FORM ──
+  function updateCharCount() {
+    const len = document.getElementById('situation').value.length;
+    document.getElementById('charCount').textContent = len;
+  }
+
+  function fillExample(i) {
+    document.getElementById('situation').value = EXAMPLES[i];
+    updateCharCount();
+  }
+
+  // ── ASSESS ──
   async function assess() {
     const situation = document.getElementById('situation').value.trim();
     const btn = document.getElementById('submitBtn');
@@ -492,8 +820,7 @@
     const errorMsg = document.getElementById('errorMsg');
 
     if (!situation) {
-      errorMsg.textContent = 'Please describe the situation before continuing.';
-      errorMsg.classList.add('active');
+      showError(errorMsg, 'Please describe the situation before continuing.');
       return;
     }
 
@@ -509,97 +836,281 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ situation })
       });
-
       const data = await res.json();
-
       if (data.error) throw new Error(data.error);
 
-      result.innerHTML = buildResult(data);
+      result.innerHTML = buildResult(data, situation);
       result.classList.add('active');
       result.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
-      errorMsg.textContent = 'Something went wrong: ' + err.message;
-      errorMsg.classList.add('active');
+      showError(errorMsg, 'Error: ' + err.message);
     } finally {
       loading.classList.remove('active');
       btn.disabled = false;
     }
   }
 
-  function buildResult(data) {
+  function showError(el, msg) {
+    el.textContent = msg;
+    el.classList.add('active');
+  }
+
+  // ── BUILD RESULT HTML ──
+  function buildResult(data, situation) {
     const sev = data.severity || 'medium';
-    const sevLabel = data.severity_label || sev.toUpperCase();
+    const shareUrl = `${window.location.origin}/share/${data.share_token}`;
 
-    const severityText = {
-      low: 'LOW SEVERITY',
-      medium: 'MODERATE SEVERITY',
-      high: 'HIGH SEVERITY',
-      critical: 'CRITICAL — ACT IMMEDIATELY'
-    }[sev] || 'ASSESS SEVERITY';
-
-    const stepsHTML = (data.immediate_actions || []).map(s => `
+    const steps = (data.immediate_actions || []).map(s => `
       <div class="step">
         <div class="step-num">${s.step}</div>
         <div class="step-content">
           <strong>${s.action}</strong>
           <span>${s.detail}</span>
         </div>
-      </div>
-    `).join('');
+      </div>`).join('');
 
-    const donotHTML = (data.do_not || []).map(d => `<li>${d}</li>`).join('');
+    const donots = (data.do_not || []).map(d => `<li>${d}</li>`).join('');
 
-    const resourcesHTML = (data.resources || []).map(r => `
+    const resources = (data.resources || []).map(r => `
       <div class="resource-card">
         <div class="resource-name">${r.name}</div>
         <div class="resource-contact">${r.contact}</div>
         <div class="resource-avail">${r.available}</div>
-      </div>
-    `).join('');
+      </div>`).join('');
+
+    const tags = (data.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
 
     return `
       <div class="severity-banner ${sev}">
-        <div class="severity-dot ${sev}"></div>
+        <div class="severity-icon ${sev}">${SEV_ICONS[sev] || '⚠️'}</div>
         <div class="severity-info">
-          <h3>${severityText}</h3>
+          <h3>${SEV_LABELS[sev] || sev.toUpperCase()}</h3>
           <p>${data.summary || ''}</p>
         </div>
+        <button class="share-btn" id="shareBtn" onclick="copyShare('${shareUrl}', 'shareBtn')">Copy Link</button>
       </div>
+
+      ${tags ? `<div class="card"><div class="card-title">Tags</div><div class="tags">${tags}</div></div>` : ''}
 
       <div class="card">
         <div class="card-title">Immediate Action Steps</div>
-        <div class="steps">${stepsHTML}</div>
+        <div class="steps">${steps}</div>
       </div>
 
       <div class="card">
         <div class="card-title">Do NOT Do This</div>
-        <ul class="donot-list">${donotHTML}</ul>
+        <ul class="donot-list">${donots}</ul>
       </div>
 
       <div class="card">
         <div class="card-title">Crisis Resources</div>
-        <div class="resources-grid">${resourcesHTML}</div>
+        <div class="resources-grid">${resources}</div>
       </div>
 
       <div class="card">
-        <div class="card-title">Next 24-48 Hours</div>
+        <div class="card-title">Next 24–48 Hours</div>
         <p class="followup-text">${data.follow_up || ''}</p>
       </div>
 
-      <button class="reset-btn" onclick="resetForm()">Assess Another Situation</button>
-    `;
+      <div class="result-actions">
+        <button class="btn-secondary" onclick="resetForm()">New Assessment</button>
+        <button class="btn-secondary" onclick="showView('history')">View History</button>
+        <button class="btn-secondary" onclick="copyShare('${shareUrl}', null)">Share This Assessment</button>
+      </div>`;
+  }
+
+  function copyShare(url, btnId) {
+    navigator.clipboard.writeText(url).then(() => {
+      if (btnId) {
+        const btn = document.getElementById(btnId);
+        if (btn) { btn.textContent = 'Copied!'; btn.classList.add('copied'); setTimeout(() => { btn.textContent = 'Copy Link'; btn.classList.remove('copied'); }, 2000); }
+      }
+    });
   }
 
   function resetForm() {
     document.getElementById('situation').value = '';
+    updateCharCount();
     document.getElementById('result').classList.remove('active');
     document.getElementById('result').innerHTML = '';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  document.getElementById('situation').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter' && e.metaKey) assess();
+  // ── HISTORY ──
+  let currentPage = 1;
+  let historyCharts = {};
+
+  async function loadHistory(page = 1) {
+    currentPage = page;
+    const container = document.getElementById('historyContent');
+    container.innerHTML = '<div class="loading active"><div class="spinner"></div><p>Loading...</p></div>';
+
+    try {
+      const [statsRes, histRes] = await Promise.all([
+        fetch('/api/stats'),
+        fetch(`/api/history?page=${page}`)
+      ]);
+      const stats = await statsRes.json();
+      const hist = await histRes.json();
+
+      container.innerHTML = buildHistoryHTML(stats, hist);
+      renderCharts(stats);
+    } catch (e) {
+      container.innerHTML = `<div class="error-msg active">Failed to load history: ${e.message}</div>`;
+    }
+  }
+
+  function buildHistoryHTML(stats, hist) {
+    const bySev = stats.by_severity || {};
+    const total = stats.total || 0;
+
+    const statsCards = `
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num total">${total}</div><div class="stat-label">Total</div></div>
+        <div class="stat-card"><div class="stat-num low">${bySev.low || 0}</div><div class="stat-label">Low</div></div>
+        <div class="stat-card"><div class="stat-num medium">${bySev.medium || 0}</div><div class="stat-label">Moderate</div></div>
+        <div class="stat-card"><div class="stat-num high">${bySev.high || 0}</div><div class="stat-label">High</div></div>
+        <div class="stat-card"><div class="stat-num critical">${bySev.critical || 0}</div><div class="stat-label">Critical</div></div>
+      </div>`;
+
+    const charts = `
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-title">Severity Breakdown</div>
+          <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Assessments Over Time</div>
+          <div class="chart-wrap"><canvas id="lineChart"></canvas></div>
+        </div>
+      </div>`;
+
+    if (total === 0) {
+      return statsCards + `
+        <div class="empty-state">
+          <h3>No assessments yet</h3>
+          <p>Run your first assessment to see history here.</p>
+          <button class="btn-primary" style="width:auto;padding:12px 24px" onclick="showView('home')">Start Assessment</button>
+        </div>`;
+    }
+
+    const items = (hist.items || []).map(item => `
+      <div class="history-item" onclick="loadSharedAndSwitch('${item.share_token}')">
+        <div class="sev-dot ${item.severity}"></div>
+        <div class="history-item-body">
+          <div class="history-item-situation">${escHtml(item.situation)}</div>
+          <div class="history-item-meta">${item.summary ? escHtml(item.summary.slice(0,100)) + (item.summary.length > 100 ? '...' : '') : ''} &middot; ${formatDate(item.created_at)}</div>
+        </div>
+        <div class="sev-badge ${item.severity}">${item.severity}</div>
+      </div>`).join('');
+
+    const totalPages = Math.ceil(hist.total / hist.per_page);
+    const pages = totalPages > 1 ? `
+      <div class="pagination">
+        <button class="page-btn" onclick="loadHistory(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>← Prev</button>
+        <span class="page-btn active">${currentPage} / ${totalPages}</span>
+        <button class="page-btn" onclick="loadHistory(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>Next →</button>
+      </div>` : '';
+
+    return statsCards + charts + `
+      <div class="history-list">${items}</div>
+      ${pages}`;
+  }
+
+  function renderCharts(stats) {
+    // Destroy old charts
+    Object.values(historyCharts).forEach(c => c.destroy());
+    historyCharts = {};
+
+    const bySev = stats.by_severity || {};
+    const pieCtx = document.getElementById('pieChart');
+    const lineCtx = document.getElementById('lineChart');
+    if (!pieCtx || !lineCtx) return;
+
+    const pieLabels = ['Low', 'Moderate', 'High', 'Critical'];
+    const pieData = [bySev.low || 0, bySev.medium || 0, bySev.high || 0, bySev.critical || 0];
+    const pieColors = ['#22c55e', '#f59e0b', '#ef4444', '#dc2626'];
+
+    historyCharts.pie = new Chart(pieCtx, {
+      type: 'doughnut',
+      data: { labels: pieLabels, datasets: [{ data: pieData, backgroundColor: pieColors, borderWidth: 0 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { color: '#64748b', font: { size: 11 }, padding: 12 } } }
+      }
+    });
+
+    const recent = (stats.recent_days || []).reverse();
+    historyCharts.line = new Chart(lineCtx, {
+      type: 'bar',
+      data: {
+        labels: recent.map(r => r.day),
+        datasets: [{
+          data: recent.map(r => r.count),
+          backgroundColor: 'rgba(59,130,246,0.3)',
+          borderColor: '#3b82f6',
+          borderWidth: 1,
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: '#64748b', font: { size: 10 } }, grid: { color: '#1e293b' } },
+          y: { ticks: { color: '#64748b', font: { size: 10 }, stepSize: 1 }, grid: { color: '#1e293b' } }
+        }
+      }
+    });
+  }
+
+  // ── SHARED ──
+  async function loadShared(token) {
+    const container = document.getElementById('sharedContent');
+    try {
+      const res = await fetch(`/api/assessment/${token}`);
+      if (!res.ok) throw new Error('Assessment not found');
+      const data = await res.json();
+
+      container.innerHTML = `
+        <div class="shared-situation">
+          <strong>Situation Described</strong>
+          ${escHtml(data.situation || '')}
+        </div>
+        <div class="shared-date" style="font-size:12px;color:var(--muted);margin-bottom:20px">
+          Assessed on ${formatDate(data.created_at)}
+        </div>
+        ${buildResult(data, data.situation)}`;
+    } catch (e) {
+      container.innerHTML = `<div class="error-msg active">Could not load assessment: ${e.message}</div>`;
+    }
+  }
+
+  async function loadSharedAndSwitch(token) {
+    showView('shared');
+    document.getElementById('sharedContent').innerHTML = '<div class="loading active"><div class="spinner"></div><p>Loading...</p></div>';
+    await loadShared(token);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ── UTILS ──
+  function escHtml(str) {
+    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function formatDate(str) {
+    if (!str) return '';
+    const d = new Date(str);
+    return isNaN(d) ? str : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  // ── KEYBOARD ──
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) assess();
   });
+
+  // ── INIT ──
+  handleRoute();
 </script>
 </body>
 </html>
